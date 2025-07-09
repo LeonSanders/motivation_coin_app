@@ -3,7 +3,8 @@ import 'package:provider/provider.dart';
 import 'package:simple_animations/simple_animations.dart';
 import '../app_state.dart';
 import 'goals_screen.dart';
-import 'rewards_screen.dart'; // Import the new rewards screen
+import 'rewards_screen.dart';
+import 'settings_screen.dart';
 
 class MainScreen extends StatelessWidget {
   const MainScreen({super.key});
@@ -16,79 +17,111 @@ class MainScreen extends StatelessWidget {
       appBar: AppBar(
         title: const Text('Motivation Coin'),
         actions: [
-          // NEW: IconButton to navigate to the RewardsScreen
+          IconButton(
+            icon: const Icon(Icons.settings, size: 28),
+            tooltip: 'Settings',
+            onPressed: appState.isLoading
+                ? null
+                : () {
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                          builder: (context) => const SettingsScreen()),
+                    );
+                  },
+          ),
           IconButton(
             icon: const Icon(Icons.star_outline_rounded, size: 30),
             tooltip: 'View Rewards',
-            onPressed: () {
-              Navigator.push(
-                context,
-                MaterialPageRoute(builder: (context) => const RewardsScreen()),
-              );
-            },
+            onPressed: appState.isLoading
+                ? null
+                : () {
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                          builder: (context) => const RewardsScreen()),
+                    );
+                  },
           ),
           IconButton(
             icon: const Icon(Icons.flag_circle_outlined, size: 30),
             tooltip: 'Achieve a Goal',
-            onPressed: () {
-              Navigator.push(
-                context,
-                MaterialPageRoute(builder: (context) => const GoalsScreen()),
-              );
-            },
+            onPressed: appState.isLoading
+                ? null
+                : () {
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                          builder: (context) => const GoalsScreen()),
+                    );
+                  },
           ),
         ],
       ),
-      body: Center(
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: <Widget>[
-            const Text(
-              'Total Score:',
-              style: TextStyle(fontSize: 24, color: Colors.white70),
-            ),
-            Text(
-              '${appState.totalScore}',
-              style: const TextStyle(fontSize: 72, fontWeight: FontWeight.bold),
-            ),
-            const SizedBox(height: 40),
-            CoinAnimation(
-              isFlipping: appState.coinIsFlipping,
-              pointsToAdd: appState.pointsFromLastAttempt,
-            ),
-            const SizedBox(height: 20),
-            if (appState.lastFlipResult != null)
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 20.0),
-                child: Text(
-                  appState.lastFlipResult!,
-                  style: const TextStyle(
-                      fontSize: 22,
-                      color: Colors.amber,
-                      fontWeight: FontWeight.bold),
-                  textAlign: TextAlign.center,
-                ),
+      body: appState.isLoading
+          ? const Center(
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  CircularProgressIndicator(),
+                  SizedBox(height: 16),
+                  Text(
+                    'Loading your progress...',
+                    style: TextStyle(fontSize: 16, color: Colors.white70),
+                  ),
+                ],
               ),
-            const Spacer(),
-            const Padding(
-              padding: EdgeInsets.all(20.0),
-              child: Text(
-                'Tap the flag icon to achieve a goal and try your luck!',
-                style: TextStyle(
-                    fontSize: 16,
-                    fontStyle: FontStyle.italic,
-                    color: Colors.white70),
-                textAlign: TextAlign.center,
+            )
+          : Center(
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: <Widget>[
+                  const Text(
+                    'Total Score:',
+                    style: TextStyle(fontSize: 24, color: Colors.white70),
+                  ),
+                  Text(
+                    '${appState.totalScore}',
+                    style: const TextStyle(
+                        fontSize: 72, fontWeight: FontWeight.bold),
+                  ),
+                  const SizedBox(height: 40),
+                  CoinAnimation(
+                    isFlipping: appState.coinIsFlipping,
+                    pointsToAdd: appState.pointsFromLastAttempt,
+                  ),
+                  const SizedBox(height: 20),
+                  if (appState.lastFlipResult != null)
+                    Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 20.0),
+                      child: Text(
+                        appState.lastFlipResult!,
+                        style: const TextStyle(
+                            fontSize: 22,
+                            color: Colors.amber,
+                            fontWeight: FontWeight.bold),
+                        textAlign: TextAlign.center,
+                      ),
+                    ),
+                  const Spacer(),
+                  const Padding(
+                    padding: EdgeInsets.all(20.0),
+                    child: Text(
+                      'Tap the flag icon to achieve a goal and try your luck!',
+                      style: TextStyle(
+                          fontSize: 16,
+                          fontStyle: FontStyle.italic,
+                          color: Colors.white70),
+                      textAlign: TextAlign.center,
+                    ),
+                  ),
+                ],
               ),
             ),
-          ],
-        ),
-      ),
     );
   }
 }
 
-// The CoinAnimation Widget remains unchanged
 class CoinAnimation extends StatelessWidget {
   final bool isFlipping;
   final int pointsToAdd;

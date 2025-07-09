@@ -1,7 +1,6 @@
 import 'dart:async';
 import 'dart:convert';
 import 'dart:math';
-import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -312,9 +311,7 @@ class AppState extends ChangeNotifier {
 
       notifyListeners();
     } catch (e) {
-      if (kDebugMode) {
-        print('Error importing data: $e');
-      }
+      print('Error importing data: $e');
       throw Exception('Failed to import data. Please check the format.');
     }
   }
