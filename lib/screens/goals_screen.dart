@@ -76,7 +76,7 @@ class GoalsScreen extends StatelessWidget {
     );
   }
 
-  // NEW: Dialog for Editing a goal
+  // Dialog for Editing a goal
   void _showEditGoalDialog(BuildContext context, Goal goal, int index) {
     final appState = Provider.of<AppState>(context, listen: false);
     final nameController = TextEditingController(text: goal.name);
@@ -150,7 +150,7 @@ class GoalsScreen extends StatelessWidget {
     );
   }
 
-  // NEW: Dialog to confirm deletion
+  // Dialog to confirm deletion
   void _showDeleteConfirmDialog(BuildContext context, int index) {
     final appState = Provider.of<AppState>(context, listen: false);
     showDialog(
@@ -186,35 +186,147 @@ class GoalsScreen extends StatelessWidget {
       ),
       body: Consumer<AppState>(
         builder: (context, appState, child) {
+          if (appState.goals.isEmpty) {
+            return const Center(
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Icon(
+                    Icons.flag_circle_outlined,
+                    size: 64,
+                    color: Colors.white54,
+                  ),
+                  SizedBox(height: 16),
+                  Text(
+                    'No goals yet!',
+                    style: TextStyle(fontSize: 20, color: Colors.white70),
+                  ),
+                  SizedBox(height: 8),
+                  Text(
+                    'Add your first goal to get started',
+                    style: TextStyle(fontSize: 14, color: Colors.white54),
+                  ),
+                ],
+              ),
+            );
+          }
+
           return ListView.builder(
+            padding: const EdgeInsets.all(16),
             itemCount: appState.goals.length,
             itemBuilder: (context, index) {
               final goal = appState.goals[index];
               return Card(
-                margin: const EdgeInsets.symmetric(vertical: 8, horizontal: 16),
-                child: ListTile(
-                  leading: const Icon(Icons.star_border, color: Colors.amber),
-                  title: Text(goal.name),
-                  subtitle: Text('Chance for ${goal.points} points'),
-                  trailing: Row(
-                    mainAxisSize: MainAxisSize.min,
+                margin: const EdgeInsets.only(bottom: 16),
+                elevation: 4,
+                child: Padding(
+                  padding: const EdgeInsets.all(16),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      IconButton(
-                        icon: const Icon(Icons.edit, color: Colors.white70),
-                        onPressed: () =>
-                            _showEditGoalDialog(context, goal, index),
+                      // Header row with icon and actions
+                      Row(
+                        children: [
+                          Container(
+                            padding: const EdgeInsets.all(8),
+                            decoration: BoxDecoration(
+                              color: Colors.amber.withOpacity(0.2),
+                              borderRadius: BorderRadius.circular(8),
+                            ),
+                            child: const Icon(
+                              Icons.star_border,
+                              color: Colors.amber,
+                              size: 24,
+                            ),
+                          ),
+                          const Spacer(),
+                          // Action buttons
+                          IconButton(
+                            icon: const Icon(Icons.edit, color: Colors.white70),
+                            onPressed: () =>
+                                _showEditGoalDialog(context, goal, index),
+                            tooltip: 'Edit Goal',
+                          ),
+                          IconButton(
+                            icon: const Icon(Icons.delete,
+                                color: Colors.redAccent),
+                            onPressed: () =>
+                                _showDeleteConfirmDialog(context, index),
+                            tooltip: 'Delete Goal',
+                          ),
+                        ],
                       ),
-                      IconButton(
-                        icon: const Icon(Icons.delete, color: Colors.redAccent),
-                        onPressed: () =>
-                            _showDeleteConfirmDialog(context, index),
+
+                      const SizedBox(height: 12),
+
+                      // Goal name - with more space
+                      Text(
+                        goal.name,
+                        style: const TextStyle(
+                          fontSize: 18,
+                          fontWeight: FontWeight.bold,
+                          color: Colors.white,
+                        ),
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
                       ),
-                      ElevatedButton(
-                        child: const Text('Achieved!'),
-                        onPressed: () {
-                          appState.achieveGoal(goal);
-                          Navigator.pop(context);
-                        },
+
+                      const SizedBox(height: 8),
+
+                      // Goal details in a more readable format
+                      Row(
+                        children: [
+                          Icon(
+                            Icons.timer_outlined,
+                            size: 16,
+                            color: Colors.white70,
+                          ),
+                          const SizedBox(width: 4),
+                          Text(
+                            '${goal.durationMinutes} min',
+                            style: const TextStyle(
+                              fontSize: 14,
+                              color: Colors.white70,
+                            ),
+                          ),
+                          const SizedBox(width: 16),
+                          Icon(
+                            Icons.casino_outlined,
+                            size: 16,
+                            color: Colors.white70,
+                          ),
+                          const SizedBox(width: 4),
+                          Text(
+                            'Up to ${goal.points} points',
+                            style: const TextStyle(
+                              fontSize: 14,
+                              color: Colors.white70,
+                            ),
+                          ),
+                        ],
+                      ),
+
+                      const SizedBox(height: 16),
+
+                      // Achieved button - full width for better accessibility
+                      SizedBox(
+                        width: double.infinity,
+                        child: ElevatedButton.icon(
+                          onPressed: () {
+                            appState.achieveGoal(goal);
+                            Navigator.pop(context);
+                          },
+                          icon: const Icon(Icons.check_circle_outline),
+                          label: const Text('Mark as Achieved!'),
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: Colors.green,
+                            foregroundColor: Colors.white,
+                            padding: const EdgeInsets.symmetric(vertical: 12),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(8),
+                            ),
+                          ),
+                        ),
                       ),
                     ],
                   ),
@@ -224,10 +336,10 @@ class GoalsScreen extends StatelessWidget {
           );
         },
       ),
-      floatingActionButton: FloatingActionButton(
+      floatingActionButton: FloatingActionButton.extended(
         onPressed: () => _showAddGoalDialog(context),
-        tooltip: 'Add Goal',
-        child: const Icon(Icons.add),
+        label: const Text('Add Goal'),
+        icon: const Icon(Icons.add),
       ),
     );
   }
