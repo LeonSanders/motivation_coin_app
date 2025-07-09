@@ -15,7 +15,6 @@ class Goal {
     required this.points,
   });
 
-  // Convert to JSON for storage
   Map<String, dynamic> toJson() {
     return {
       'name': name,
@@ -24,7 +23,6 @@ class Goal {
     };
   }
 
-  // Create from JSON
   factory Goal.fromJson(Map<String, dynamic> json) {
     return Goal(
       name: json['name'] ?? '',
@@ -43,7 +41,6 @@ class Reward {
     required this.pointsRequired,
   });
 
-  // Convert to JSON for storage
   Map<String, dynamic> toJson() {
     return {
       'name': name,
@@ -51,7 +48,6 @@ class Reward {
     };
   }
 
-  // Create from JSON
   factory Reward.fromJson(Map<String, dynamic> json) {
     return Reward(
       name: json['name'] ?? '',
@@ -61,12 +57,12 @@ class Reward {
 }
 
 class AppState extends ChangeNotifier {
-  // --- STORAGE KEYS ---
   static const String _keyTotalScore = 'total_score';
   static const String _keyGoals = 'goals';
   static const String _keyRewards = 'rewards';
+  // **NEW**: Key for onboarding
+  static const String keyHasSeenOnboarding = 'has_seen_onboarding';
 
-  // --- DATA ---
   int _totalScore = 0;
   int get totalScore => _totalScore;
 
@@ -85,26 +81,19 @@ class AppState extends ChangeNotifier {
   bool _isLoading = true;
   bool get isLoading => _isLoading;
 
-  // --- INITIALIZATION ---
   AppState() {
     _loadData();
   }
 
-  // Load data from storage
   Future<void> _loadData() async {
     try {
       final prefs = await SharedPreferences.getInstance();
-
-      // Load score
       _totalScore = prefs.getInt(_keyTotalScore) ?? 0;
-
-      // Load goals
       final goalsJson = prefs.getString(_keyGoals);
       if (goalsJson != null) {
         final List<dynamic> goalsList = json.decode(goalsJson);
         goals = goalsList.map((json) => Goal.fromJson(json)).toList();
       } else {
-        // Initialize with default goals if none saved
         goals = [
           Goal(name: 'Do Sports for 10min', durationMinutes: 10, points: 4),
           Goal(name: 'Read a Book for 15min', durationMinutes: 15, points: 5),
@@ -112,21 +101,17 @@ class AppState extends ChangeNotifier {
         ];
         await _saveGoals();
       }
-
-      // Load rewards
       final rewardsJson = prefs.getString(_keyRewards);
       if (rewardsJson != null) {
         final List<dynamic> rewardsList = json.decode(rewardsJson);
         rewards = rewardsList.map((json) => Reward.fromJson(json)).toList();
       } else {
-        // Initialize with default rewards if none saved
         rewards = [
           Reward(name: 'Watch one episode of a series', pointsRequired: 20),
           Reward(name: 'Eat a piece of chocolate', pointsRequired: 10),
         ];
         await _saveRewards();
       }
-
       _isLoading = false;
       notifyListeners();
     } catch (e) {
@@ -136,7 +121,6 @@ class AppState extends ChangeNotifier {
     }
   }
 
-  // Save score to storage
   Future<void> _saveScore() async {
     try {
       final prefs = await SharedPreferences.getInstance();
@@ -146,7 +130,6 @@ class AppState extends ChangeNotifier {
     }
   }
 
-  // Save goals to storage
   Future<void> _saveGoals() async {
     try {
       final prefs = await SharedPreferences.getInstance();
@@ -158,7 +141,6 @@ class AppState extends ChangeNotifier {
     }
   }
 
-  // Save rewards to storage
   Future<void> _saveRewards() async {
     try {
       final prefs = await SharedPreferences.getInstance();
@@ -170,30 +152,25 @@ class AppState extends ChangeNotifier {
     }
   }
 
-  // --- LOGIC ---
   void achieveGoal(Goal goal) {
     if (_coinIsFlipping) return;
-
     _pointsFromLastAttempt = goal.points;
     _coinIsFlipping = true;
     _lastFlipResult = null;
     notifyListeners();
-
     Timer(const Duration(milliseconds: 1200), () {
       if (Random().nextBool()) {
         _totalScore += goal.points;
         _lastFlipResult = "You won! +${goal.points} points!";
-        _saveScore(); // Save the new score
+        _saveScore();
       } else {
         _lastFlipResult = "No luck! Try again next time.";
       }
-
       _coinIsFlipping = false;
       notifyListeners();
     });
   }
 
-  // --- GOAL MANAGEMENT ---
   void addGoal({
     required String name,
     required int durationMinutes,
@@ -232,7 +209,6 @@ class AppState extends ChangeNotifier {
     notifyListeners();
   }
 
-  // --- REWARD MANAGEMENT ---
   void addReward({required String name, required int pointsRequired}) {
     final newReward = Reward(name: name, pointsRequired: pointsRequired);
     rewards.add(newReward);
@@ -260,9 +236,18 @@ class AppState extends ChangeNotifier {
     notifyListeners();
   }
 
-  // --- UTILITY METHODS ---
+  // **NEW**: Logic for claiming a reward
+  Future<void> claimReward(Reward reward) async {
+    if (_totalScore >= reward.pointsRequired) {
+      _totalScore -= reward.pointsRequired;
+      rewards.remove(reward);
 
-  // Clear all data (useful for testing or reset functionality)
+      await _saveScore();
+      await _saveRewards();
+      notifyListeners();
+    }
+  }
+
   Future<void> clearAllData() async {
     try {
       final prefs = await SharedPreferences.getInstance();
@@ -276,7 +261,6 @@ class AppState extends ChangeNotifier {
     }
   }
 
-  // Export data as JSON string (for backup or sharing)
   String exportData() {
     return json.encode({
       'totalScore': _totalScore,
@@ -286,29 +270,22 @@ class AppState extends ChangeNotifier {
     });
   }
 
-  // Import data from JSON string (for restore from backup)
   Future<void> importData(String jsonString) async {
     try {
       final data = json.decode(jsonString);
-
       _totalScore = data['totalScore'] ?? 0;
-
       if (data['goals'] != null) {
         goals =
             (data['goals'] as List).map((json) => Goal.fromJson(json)).toList();
       }
-
       if (data['rewards'] != null) {
         rewards = (data['rewards'] as List)
             .map((json) => Reward.fromJson(json))
             .toList();
       }
-
-      // Save imported data
       await _saveScore();
       await _saveGoals();
       await _saveRewards();
-
       notifyListeners();
     } catch (e) {
       print('Error importing data: $e');

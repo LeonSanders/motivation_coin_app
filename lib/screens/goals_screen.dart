@@ -76,7 +76,7 @@ class GoalsScreen extends StatelessWidget {
     );
   }
 
-  // Dialog for Editing a goal
+  // Dialog for Editing a goal (remains the same)
   void _showEditGoalDialog(BuildContext context, Goal goal, int index) {
     final appState = Provider.of<AppState>(context, listen: false);
     final nameController = TextEditingController(text: goal.name);
@@ -150,7 +150,7 @@ class GoalsScreen extends StatelessWidget {
     );
   }
 
-  // Dialog to confirm deletion
+  // Dialog to confirm deletion (remains the same)
   void _showDeleteConfirmDialog(BuildContext context, int index) {
     final appState = Provider.of<AppState>(context, listen: false);
     showDialog(
@@ -182,7 +182,18 @@ class GoalsScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Manage Goals'),
+        title: const Text('Achieve a Goal'),
+        bottom: PreferredSize(
+          preferredSize: const Size.fromHeight(40.0),
+          child: Padding(
+            padding: const EdgeInsets.only(left: 16, right: 16, bottom: 8),
+            child: Text(
+              'Tap a goal to try and win points!',
+              textAlign: TextAlign.center,
+              style: TextStyle(fontSize: 14, color: Colors.white70),
+            ),
+          ),
+        ),
       ),
       body: Consumer<AppState>(
         builder: (context, appState, child) {
@@ -210,123 +221,66 @@ class GoalsScreen extends StatelessWidget {
               ),
             );
           }
-
+          // *** MODIFIED WIDGET TREE STARTS HERE ***
           return ListView.builder(
-            padding: const EdgeInsets.all(16),
+            padding: const EdgeInsets.all(8),
             itemCount: appState.goals.length,
             itemBuilder: (context, index) {
               final goal = appState.goals[index];
               return Card(
-                margin: const EdgeInsets.only(bottom: 16),
-                elevation: 4,
-                child: Padding(
-                  padding: const EdgeInsets.all(16),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      // Header row with icon and actions
-                      Row(
-                        children: [
-                          Container(
-                            padding: const EdgeInsets.all(8),
-                            decoration: BoxDecoration(
-                              color: Colors.amber.withOpacity(0.2),
-                              borderRadius: BorderRadius.circular(8),
-                            ),
-                            child: const Icon(
-                              Icons.star_border,
-                              color: Colors.amber,
-                              size: 24,
-                            ),
-                          ),
-                          const Spacer(),
-                          // Action buttons
-                          IconButton(
-                            icon: const Icon(Icons.edit, color: Colors.white70),
-                            onPressed: () =>
-                                _showEditGoalDialog(context, goal, index),
-                            tooltip: 'Edit Goal',
-                          ),
-                          IconButton(
-                            icon: const Icon(Icons.delete,
-                                color: Colors.redAccent),
-                            onPressed: () =>
-                                _showDeleteConfirmDialog(context, index),
-                            tooltip: 'Delete Goal',
-                          ),
-                        ],
+                margin: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
+                elevation: 2,
+                child: ListTile(
+                  contentPadding:
+                      const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
+                  // The primary action when a user taps the list item
+                  onTap: () {
+                    appState.achieveGoal(goal);
+                    Navigator.pop(context);
+                  },
+                  // Leading icon
+                  leading: Container(
+                    padding: const EdgeInsets.all(8),
+                    decoration: BoxDecoration(
+                      color: Colors.green.withOpacity(0.2),
+                      borderRadius: BorderRadius.circular(8),
+                    ),
+                    child: const Icon(
+                      Icons.check_circle_outline,
+                      color: Colors.green,
+                      size: 24,
+                    ),
+                  ),
+                  // Goal name
+                  title: Text(
+                    goal.name,
+                    style: const TextStyle(
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                  // Goal details (duration and points)
+                  subtitle: Text(
+                    '${goal.durationMinutes} min • Up to ${goal.points} points',
+                    style: const TextStyle(color: Colors.white70),
+                  ),
+                  // Trailing menu for Edit and Delete
+                  trailing: PopupMenuButton<String>(
+                    onSelected: (value) {
+                      if (value == 'edit') {
+                        _showEditGoalDialog(context, goal, index);
+                      } else if (value == 'delete') {
+                        _showDeleteConfirmDialog(context, index);
+                      }
+                    },
+                    itemBuilder: (BuildContext context) =>
+                        <PopupMenuEntry<String>>[
+                      const PopupMenuItem<String>(
+                        value: 'edit',
+                        child: Text('Edit'),
                       ),
-
-                      const SizedBox(height: 12),
-
-                      // Goal name - with more space
-                      Text(
-                        goal.name,
-                        style: const TextStyle(
-                          fontSize: 18,
-                          fontWeight: FontWeight.bold,
-                          color: Colors.white,
-                        ),
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
-                      ),
-
-                      const SizedBox(height: 8),
-
-                      // Goal details in a more readable format
-                      Row(
-                        children: [
-                          Icon(
-                            Icons.timer_outlined,
-                            size: 16,
-                            color: Colors.white70,
-                          ),
-                          const SizedBox(width: 4),
-                          Text(
-                            '${goal.durationMinutes} min',
-                            style: const TextStyle(
-                              fontSize: 14,
-                              color: Colors.white70,
-                            ),
-                          ),
-                          const SizedBox(width: 16),
-                          Icon(
-                            Icons.casino_outlined,
-                            size: 16,
-                            color: Colors.white70,
-                          ),
-                          const SizedBox(width: 4),
-                          Text(
-                            'Up to ${goal.points} points',
-                            style: const TextStyle(
-                              fontSize: 14,
-                              color: Colors.white70,
-                            ),
-                          ),
-                        ],
-                      ),
-
-                      const SizedBox(height: 16),
-
-                      // Achieved button - full width for better accessibility
-                      SizedBox(
-                        width: double.infinity,
-                        child: ElevatedButton.icon(
-                          onPressed: () {
-                            appState.achieveGoal(goal);
-                            Navigator.pop(context);
-                          },
-                          icon: const Icon(Icons.check_circle_outline),
-                          label: const Text('Mark as Achieved!'),
-                          style: ElevatedButton.styleFrom(
-                            backgroundColor: Colors.green,
-                            foregroundColor: Colors.white,
-                            padding: const EdgeInsets.symmetric(vertical: 12),
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(8),
-                            ),
-                          ),
-                        ),
+                      const PopupMenuItem<String>(
+                        value: 'delete',
+                        child: Text('Delete'),
                       ),
                     ],
                   ),

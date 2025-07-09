@@ -1,13 +1,53 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:simple_animations/simple_animations.dart';
 import '../app_state.dart';
 import 'goals_screen.dart';
 import 'rewards_screen.dart';
 import 'settings_screen.dart';
 
-class MainScreen extends StatelessWidget {
+// **NEW**: Converted to a StatefulWidget
+class MainScreen extends StatefulWidget {
   const MainScreen({super.key});
+
+  @override
+  State<MainScreen> createState() => _MainScreenState();
+}
+
+class _MainScreenState extends State<MainScreen> {
+  @override
+  void initState() {
+    super.initState();
+    // Use WidgetsBinding to wait for the build to complete before showing the modal
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _checkAndShowOnboarding();
+    });
+  }
+
+  // **NEW**: Logic to check if onboarding has been seen
+  Future<void> _checkAndShowOnboarding() async {
+    final prefs = await SharedPreferences.getInstance();
+    final hasSeenOnboarding =
+        prefs.getBool(AppState.keyHasSeenOnboarding) ?? false;
+
+    if (!hasSeenOnboarding && mounted) {
+      _showOnboardingSheet();
+    }
+  }
+
+  // **NEW**: Method to show the onboarding bottom sheet
+  void _showOnboardingSheet() {
+    showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      builder: (context) => const OnboardingFlow(),
+    ).whenComplete(() async {
+      // Set the flag after the sheet is dismissed
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setBool(AppState.keyHasSeenOnboarding, true);
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -175,6 +215,87 @@ class CoinAnimation extends StatelessWidget {
           ),
         ),
       ),
+    );
+  }
+}
+
+// **NEW**: The widget for the onboarding flow
+class OnboardingFlow extends StatelessWidget {
+  const OnboardingFlow({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.all(24),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          const Icon(Icons.emoji_objects_outlined,
+              size: 60, color: Colors.amber),
+          const SizedBox(height: 20),
+          const Text(
+            'Welcome to Motivation Coin!',
+            style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
+            textAlign: TextAlign.center,
+          ),
+          const SizedBox(height: 24),
+          const _OnboardingStep(
+            icon: Icons.flag_circle_outlined,
+            title: '1. Set Your Goals',
+            description: 'Define tasks you want to accomplish.',
+          ),
+          const SizedBox(height: 20),
+          const _OnboardingStep(
+            icon: Icons.casino_outlined,
+            title: '2. Flip for Points',
+            description:
+                'Achieve a goal to flip a coin for a chance to win points.',
+          ),
+          const SizedBox(height: 20),
+          const _OnboardingStep(
+            icon: Icons.star_outline_rounded,
+            title: '3. Claim Rewards',
+            description:
+                'Use your points to claim real-life rewards you set for yourself.',
+          ),
+          const SizedBox(height: 32),
+          ElevatedButton(
+            onPressed: () => Navigator.of(context).pop(),
+            child: const Text("Let's Go!"),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _OnboardingStep extends StatelessWidget {
+  final IconData icon;
+  final String title;
+  final String description;
+  const _OnboardingStep(
+      {required this.icon, required this.title, required this.description});
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Icon(icon, size: 30, color: Colors.tealAccent),
+        const SizedBox(width: 16),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(title,
+                  style: const TextStyle(
+                      fontSize: 16, fontWeight: FontWeight.bold)),
+              const SizedBox(height: 4),
+              Text(description, style: TextStyle(color: Colors.white70)),
+            ],
+          ),
+        ),
+      ],
     );
   }
 }
