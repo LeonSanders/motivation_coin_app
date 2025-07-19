@@ -14,6 +14,8 @@ dependencies:
   simple_animations: ^5.0.2
   shared_preferences: ^2.2.2
   cupertino_icons: ^1.0.6
+  flutter_launcher_icons: ^0.14.4
+  flutter_native_splash: ^2.4.6
 
 dev_dependencies:
   flutter_test:
@@ -22,3 +24,26 @@ dev_dependencies:
 
 flutter:
   uses-material-design: true
+
+flutter_launcher_icons:
+  android: "launcher_icon"
+  ios: true
+  image_path: "assets/icon/icon.png"
+  min_sdk_android: 21 # optional
+
+flutter_native_splash:
+  # The background color of your splash screen.
+  # The dark theme color is used automatically if the user is in dark mode.
+  color: "#121212" # A dark background color for light mode
+  color_dark: "#121212" # A dark background color for dark mode
+
+  # The image asset for your splash screen logo.
+  image: assets/splash/logo.png
+  image_dark: assets/splash/logo.png # Can be a different logo for dark mode
+
+  # Specific configuration for Android 12+
+  android_12:
+    image: assets/splash/logo.png
+    image_dark: assets/splash/logo.png
+    icon_background_color: "#121212"
+    icon_background_color_dark: "#121212"
