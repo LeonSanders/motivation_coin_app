@@ -6,11 +6,12 @@ import '../app_state.dart';
 class SettingsScreen extends StatelessWidget {
   const SettingsScreen({super.key});
 
-  void _showExportDialog(BuildContext context) {
+  Future<void> _showExportDialog(BuildContext context) async {
     final appState = Provider.of<AppState>(context, listen: false);
     final exportData = appState.exportData();
 
     showDialog(
+      // ignore: use_build_context_synchronously
       context: context,
       builder: (context) => AlertDialog(
         title: const Text('Export Data'),
@@ -18,7 +19,8 @@ class SettingsScreen extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text('Your data has been exported. Copy the text below to save as backup:'),
+            const Text(
+                'Your data has been exported. Copy the text below to save as backup:'),
             const SizedBox(height: 16),
             Container(
               width: double.infinity,
@@ -43,8 +45,8 @@ class SettingsScreen extends StatelessWidget {
             child: const Text('Close'),
           ),
           ElevatedButton(
-            onPressed: () {
-              Clipboard.setData(ClipboardData(text: exportData));
+            onPressed: () async {
+              Clipboard.setData(ClipboardData(text: await exportData));
               Navigator.of(context).pop();
               ScaffoldMessenger.of(context).showSnackBar(
                 const SnackBar(content: Text('Data copied to clipboard!')),
@@ -171,7 +173,7 @@ class SettingsScreen extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: 16),
-              
+
               // Export Data
               Card(
                 child: ListTile(
@@ -182,18 +184,19 @@ class SettingsScreen extends StatelessWidget {
                   onTap: () => _showExportDialog(context),
                 ),
               ),
-              
+
               // Import Data
               Card(
                 child: ListTile(
-                  leading: const Icon(Icons.download_for_offline, color: Colors.green),
+                  leading: const Icon(Icons.download_for_offline,
+                      color: Colors.green),
                   title: const Text('Import Data'),
                   subtitle: const Text('Restore from a backup'),
                   trailing: const Icon(Icons.arrow_forward_ios),
                   onTap: () => _showImportDialog(context),
                 ),
               ),
-              
+
               // Reset Data
               Card(
                 child: ListTile(
@@ -204,9 +207,9 @@ class SettingsScreen extends StatelessWidget {
                   onTap: () => _showResetDialog(context),
                 ),
               ),
-              
+
               const SizedBox(height: 32),
-              
+
               // Statistics Section
               const Text(
                 'Statistics',
@@ -217,7 +220,7 @@ class SettingsScreen extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: 16),
-              
+
               // Current Stats
               Card(
                 child: Padding(
@@ -228,7 +231,8 @@ class SettingsScreen extends StatelessWidget {
                       Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
-                          const Text('Total Score:', style: TextStyle(fontSize: 16)),
+                          const Text('Total Score:',
+                              style: TextStyle(fontSize: 16)),
                           Text(
                             '${appState.totalScore}',
                             style: const TextStyle(
@@ -243,7 +247,8 @@ class SettingsScreen extends StatelessWidget {
                       Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
-                          const Text('Goals Created:', style: TextStyle(fontSize: 16)),
+                          const Text('Goals Created:',
+                              style: TextStyle(fontSize: 16)),
                           Text(
                             '${appState.goals.length}',
                             style: const TextStyle(
@@ -258,7 +263,8 @@ class SettingsScreen extends StatelessWidget {
                       Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
-                          const Text('Rewards Available:', style: TextStyle(fontSize: 16)),
+                          const Text('Rewards Available:',
+                              style: TextStyle(fontSize: 16)),
                           Text(
                             '${appState.rewards.length}',
                             style: const TextStyle(
@@ -273,7 +279,8 @@ class SettingsScreen extends StatelessWidget {
                       Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
-                          const Text('Unlocked Rewards:', style: TextStyle(fontSize: 16)),
+                          const Text('Unlocked Rewards:',
+                              style: TextStyle(fontSize: 16)),
                           Text(
                             '${appState.rewards.where((r) => appState.totalScore >= r.pointsRequired).length}',
                             style: const TextStyle(
@@ -288,9 +295,9 @@ class SettingsScreen extends StatelessWidget {
                   ),
                 ),
               ),
-              
+
               const SizedBox(height: 32),
-              
+
               // About Section
               const Text(
                 'About',
@@ -301,7 +308,7 @@ class SettingsScreen extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: 16),
-              
+
               const Card(
                 child: Padding(
                   padding: EdgeInsets.all(16),
